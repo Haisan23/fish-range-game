@@ -47,7 +47,15 @@ export async function topScores(limit = 10): Promise<ScoreEntry[]> {
   const { topScores: jsonTopScores } = await import("./storeFile");
   return jsonTopScores(limit);
 }
-
+/** Used by /api/health: reports which storage backend is active and whether it responds. */
+export async function healthCheck() {
+  if ((await getBackend()) === "mongo" && mongoModule) {
+    const db = await mongoModule.connectDb();
+    await db.command({ ping: 1 });
+    return { backend: "mongodb", connected: true, database: db.databaseName };
+  }
+  return { backend: "json-file", connected: true, note: "MONGODB_URI is not set" };
+}
 export async function connectDb() {
   if (mongoModule) return mongoModule.connectDb();
   throw new Error("MongoDB backend not available");

@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
-import { connectDB, mongoEnabled } from "@/lib/db";
+import { healthCheck } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/health -> shows which storage is active and whether MongoDB connects.
+// GET /api/health -> shows which storage is active and whether it connects.
+// Goes through lib/store.ts so there is only ONE MongoDB connection pool in the app.
 export async function GET() {
-  if (!mongoEnabled()) {
-    return NextResponse.json({ backend: "json-file", connected: true, note: "MONGODB_URI is not set" });
-  }
   try {
-    const m = await connectDB();
-    return NextResponse.json({ backend: "mongodb", connected: true, database: m.databaseName });
+    return NextResponse.json(await healthCheck());
   } catch (err) {
     return NextResponse.json(
       { backend: "mongodb", connected: false, error: err instanceof Error ? err.message : "unknown error" },

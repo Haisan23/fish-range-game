@@ -7,8 +7,14 @@ export const SESSION_COOKIE = "fr_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days, in seconds
 
 function secret(): string {
-  // Set JWT_SECRET in .env.local. The fallback is for local development only.
-  return process.env.JWT_SECRET || "dev-only-secret-change-me";
+  // Set JWT_SECRET in .env.local. The fallback is for local development only:
+  // in production we refuse to run with a publicly known secret, because anyone
+  // who knows it could forge a session cookie for any username.
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("JWT_SECRET must be set in production");
+  }
+  return "dev-only-secret-change-me";
 }
 
 export function hashPassword(password: string, salt?: string) {
