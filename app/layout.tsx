@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+// @ts-expect-error Next.js handles global CSS imports.
 import "./globals.css";
 
 export const metadata: Metadata = {
